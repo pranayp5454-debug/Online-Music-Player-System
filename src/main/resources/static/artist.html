@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BeatWave • Artist</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent-pink: #ff4d9d;
+      --accent-blue: #3b82f6;
+      --accent-green: #22c55e;
+      --card-bg: rgba(15, 23, 42, 0.97);
+      --card-border: rgba(148, 163, 184, 0.25);
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(255, 77, 157, 0.25), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(59, 130, 246, 0.28), transparent 55%),
+        #020617;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: pageEnter 0.5s ease-out forwards;
+    }
+    body.page-exit {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card {
+      width: 100%;
+      max-width: 800px;
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 18px 20px 20px;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      background: #111827;
+      color: #e5e7eb;
+      transition: all 0.2s ease;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.7);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-pink), var(--accent-blue));
+      color: #020617;
+    }
+
+    .artist-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+    .artist-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 1px solid #4b5563;
+      background: #020617;
+    }
+    .artist-name {
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+    .artist-meta {
+      font-size: 0.85rem;
+      color: #9ca3af;
+    }
+
+    .song-list {
+      margin-top: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .song-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 9px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      background: #020617;
+      margin-bottom: 4px;
+    }
+
+    .status {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      min-height: 16px;
+    }
+    .status.error { color: #fb7185; }
+    .status.success { color: #4ade80; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <button class="btn" id="backBtn">← Back</button>
+      <span id="welcomeText" style="font-size:0.8rem;color:#cbd5f5;"></span>
+    </div>
+
+    <div class="artist-info">
+      <img id="artistImg" class="artist-avatar" alt="Artist" />
+      <div>
+        <div class="artist-name" id="artistName">Artist</div>
+        <div class="artist-meta" id="artistMeta">Artist profile</div>
+        <div style="margin-top:6px;">
+          <button class="btn btn-primary" id="followBtn">Follow</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="font-size:0.9rem;color:#9ca3af;margin-bottom:4px;">
+      Songs by this artist
+    </div>
+    <div id="songList" class="song-list"></div>
+
+    <div id="status" class="status"></div>
+  </div>
+
+  <script>
+    function goTo(url) {
+      document.body.classList.add("page-exit");
+      setTimeout(() => (window.location.href = url), 350);
+    }
+
+    const API_ARTISTS = "/api/artists";
+
+    const params = new URLSearchParams(window.location.search);
+    const artistId = params.get("id");
+    const username = params.get("username") || "User";
+
+    const welcomeText = document.getElementById("welcomeText");
+    const artistNameEl = document.getElementById("artistName");
+    const artistMetaEl = document.getElementById("artistMeta");
+    const artistImgEl = document.getElementById("artistImg");
+    const songListEl = document.getElementById("songList");
+    const statusEl = document.getElementById("status");
+    const followBtn = document.getElementById("followBtn");
+    const backBtn = document.getElementById("backBtn");
+
+    let isFollowed = false;
+
+    welcomeText.textContent = "Logged in as: " + username;
+
+    backBtn.onclick = () => {
+      const uname = encodeURIComponent(username);
+      goTo("user.html?username=" + uname);
+    };
+
+    function setStatus(msg, type) {
+      statusEl.textContent = msg;
+      statusEl.className = "status " + (type || "");
+    }
+
+    async function loadArtist() {
+      if (!artistId) {
+        setStatus("No artist specified.", "error");
+        return;
+      }
+      try {
+        const [artistRes, songsRes, followedRes] = await Promise.all([
+          fetch(`${API_ARTISTS}/${artistId}`),
+          fetch(`${API_ARTISTS}/${artistId}/songs`),
+          fetch(`${API_ARTISTS}/followed?username=${encodeURIComponent(username)}`)
+        ]);
+
+        if (!artistRes.ok) {
+          setStatus("Artist not found.", "error");
+          return;
+        }
+
+        const artist = await artistRes.json();
+        const songs = songsRes.ok ? await songsRes.json() : [];
+        const followed = followedRes.ok ? await followedRes.json() : [];
+
+        artistNameEl.textContent = artist.name;
+        artistMetaEl.textContent = `${songs.length} song(s) found`;
+
+        if (artist.imageUrl) {
+          artistImgEl.src = artist.imageUrl;
+        } else {
+          artistImgEl.src = "";
+        }
+
+        const ids = new Set(followed.map(a => a.id));
+        isFollowed = ids.has(artist.id);
+        updateFollowButton();
+
+        renderSongs(songs);
+      } catch (e) {
+        console.error(e);
+        setStatus("Error loading artist.", "error");
+      }
+    }
+
+    function renderSongs(songs) {
+      songListEl.innerHTML = "";
+      if (!songs.length) {
+        songListEl.innerHTML =
+          "<p style='font-size:.85rem;color:#9ca3af;'>No songs yet for this artist.</p>";
+        return;
+      }
+      songs.forEach((s, idx) => {
+        const row = document.createElement("div");
+        row.className = "song-row";
+        row.innerHTML = `
+          <div>${idx + 1}. ${s.title}</div>
+          <div style="font-size:0.8rem;color:#9ca3af;">${s.artist}</div>
+        `;
+        songListEl.appendChild(row);
+      });
+    }
+
+    function updateFollowButton() {
+      followBtn.textContent = isFollowed ? "Unfollow" : "Follow";
+    }
+
+    followBtn.onclick = async () => {
+      if (!artistId) return;
+      try {
+        if (isFollowed) {
+          const res = await fetch(
+            `${API_ARTISTS}/${artistId}/follow?username=${encodeURIComponent(username)}`,
+            { method: "DELETE" }
+          );
+          if (!res.ok && res.status !== 204) throw new Error("Failed");
+          isFollowed = false;
+          setStatus("Artist unfollowed.", "success");
+        } else {
+          const res = await fetch(
+            `${API_ARTISTS}/${artistId}/follow?username=${encodeURIComponent(username)}`,
+            { method: "POST" }
+          );
+          if (!res.ok) throw new Error("Failed");
+          isFollowed = true;
+          setStatus("Artist followed! Playlist created or updated.", "success");
+        }
+        updateFollowButton();
+      } catch (e) {
+        console.error(e);
+        setStatus("Could not update follow status.", "error");
+      }
+    };
+
+    loadArtist();
+  </script>
+</body>
+</html>

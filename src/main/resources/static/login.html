@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BeatWave • Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent-pink: #ff4d9d;
+      --accent-blue: #3b82f6;
+      --accent-green: #22c55e;
+      --card-bg: rgba(15, 23, 42, 0.97);
+      --card-border: rgba(148, 163, 184, 0.25);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(255, 77, 157, 0.25), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(59, 130, 246, 0.28), transparent 55%),
+        #020617;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: pageEnter 0.5s ease-out forwards;
+    }
+
+    body.page-exit {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .app-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card-bg);
+      border-radius: 22px;
+      padding: 22px 22px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      border: 1px solid var(--card-border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-card::before {
+      content: "";
+      position: absolute;
+      width: 160px;
+      height: 160px;
+      background: radial-gradient(circle, rgba(255, 77, 157, 0.45), transparent 70%);
+      top: -40px;
+      right: -50px;
+      filter: blur(2px);
+      opacity: 0.75;
+    }
+
+    .app-title {
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      letter-spacing: 0.03em;
+    }
+
+    .app-subtitle {
+      font-size: 0.85rem;
+      color: #9ca3af;
+      margin-bottom: 18px;
+    }
+
+    .role-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(15, 23, 42, 0.95);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      margin-bottom: 14px;
+    }
+
+    .role-toggle button {
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      padding: 6px 0;
+      font-size: 0.82rem;
+      color: #9ca3af;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .role-toggle button.active {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-pink));
+      color: #020617;
+      box-shadow: 0 10px 30px rgba(59, 130, 246, 0.6);
+    }
+
+    .input-group {
+      margin-bottom: 10px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+      color: #cbd5f5;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.9);
+      color: #f9fafb;
+      outline: none;
+      font-size: 0.9rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .input-group input:focus {
+      border-color: var(--accent-blue);
+      background: rgba(15, 23, 42, 1);
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.4);
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 10px 18px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 8px;
+      background: linear-gradient(135deg, var(--accent-pink), var(--accent-blue));
+      color: #020617;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.7);
+      filter: brightness(1.05);
+    }
+
+    .status {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      min-height: 16px;
+    }
+
+    .status.error {
+      color: #fb7185;
+    }
+
+    .status.success {
+      color: #4ade80;
+    }
+
+    .app-footer {
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: #9ca3af;
+      text-align: center;
+    }
+
+    .app-footer a {
+      color: var(--accent-blue);
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .app-footer a:hover {
+      text-decoration: underline;
+    }
+
+    @keyframes pageEnter {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-card">
+    <div style="margin-bottom: 10px;">
+      <div class="app-title">Welcome back 🎧</div>
+      <div class="app-subtitle">Login to manage your playlists and tracks.</div>
+    </div>
+
+    <div class="role-toggle">
+      <button type="button" class="active" data-role="USER">User</button>
+      <button type="button" data-role="ADMIN">Admin</button>
+    </div>
+
+    <form id="loginForm" novalidate>
+      <input type="hidden" id="roleInput" value="USER" />
+
+      <div class="input-group">
+        <label for="username">Username</label>
+        <input id="username" type="text" placeholder="Enter your username" />
+      </div>
+
+      <div class="input-group">
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="••••••••" />
+      </div>
+
+      <button type="submit" class="btn btn-primary">Login</button>
+      <div id="status" class="status"></div>
+    </form>
+
+    <div class="app-footer">
+      Don't have an account?
+      <a onclick="goTo('register.html')">Create one</a>
+    </div>
+  </div>
+
+  <script>
+    function goTo(url) {
+      document.body.classList.add("page-exit");
+      setTimeout(() => (window.location.href = url), 350);
+    }
+
+    const API = "/api/auth";
+    const statusBox = document.getElementById("status");
+    const roleButtons = document.querySelectorAll(".role-toggle button");
+    const roleInput = document.getElementById("roleInput");
+
+    roleButtons.forEach(btn => {
+      btn.onclick = () => {
+        roleButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        roleInput.value = btn.getAttribute("data-role");
+        showStatus("", "");
+      };
+    });
+
+    document.getElementById("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const role = roleInput.value;
+
+      if (!username || !password) {
+        showStatus("Please fill all fields.", "error");
+        return;
+      }
+
+      try {
+        const res = await fetch(API + "/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password, role })
+        });
+
+        const text = await res.text();
+        const data = text ? JSON.parse(text) : {};
+
+        if (res.ok && data.success) {
+          showStatus("Login successful ✔ (" + data.role + ")", "success");
+
+          setTimeout(() => {
+            const uname = encodeURIComponent(data.username || username);
+            if (data.role === "ADMIN") {
+              goTo("admin.html?username=" + uname);
+            } else {
+              goTo("user.html?username=" + uname);
+            }
+          }, 500);
+        } else {
+          showStatus(data.message || "Invalid credentials.", "error");
+        }
+      } catch (err) {
+        console.error(err);
+        showStatus("Server not reachable.", "error");
+      }
+    };
+
+    function showStatus(msg, type) {
+      statusBox.textContent = msg;
+      statusBox.className = "status " + (type || "");
+    }
+  </script>
+</body>
+</html>

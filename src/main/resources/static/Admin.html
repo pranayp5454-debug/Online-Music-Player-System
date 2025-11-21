@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BeatWave • Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent-pink: #ff4d9d;
+      --accent-blue: #3b82f6;
+      --accent-green: #22c55e;
+      --card-bg: rgba(15, 23, 42, 0.97);
+      --card-border: rgba(148, 163, 184, 0.25);
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(255, 77, 157, 0.25), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(59, 130, 246, 0.28), transparent 55%),
+        #020617;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: pageEnter 0.5s ease-out forwards;
+    }
+    body.page-exit {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 18px 20px 22px;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .header h2 {
+      font-size: 1.5rem;
+    }
+    .header span {
+      font-size: 0.85rem;
+      color: #cbd5f5;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      background: #111827;
+      color: #e5e7eb;
+      transition: all 0.2s ease;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.7);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));
+      color: #020617;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.4fr;
+      gap: 18px;
+    }
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: #020617;
+      border-radius: 18px;
+      padding: 14px 16px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8);
+    }
+    .card h3 {
+      margin-bottom: 10px;
+      font-size: 1.05rem;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 4px;
+    }
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid #4b5563;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .form-group input::file-selector-button {
+      border: none;
+      background: #1f2937;
+      color: #e5e7eb;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      margin-right: 8px;
+      font-size: 0.8rem;
+    }
+    .form-group input::file-selector-button:hover {
+      background: #374151;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      padding: 6px 4px;
+      text-align: left;
+      border-bottom: 1px solid #1f2937;
+    }
+    th {
+      color: #9ca3af;
+      font-weight: 500;
+    }
+    tr:hover td {
+      background: #020617;
+    }
+
+    .status {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      min-height: 16px;
+    }
+    .status.error {
+      color: #fb7185;
+    }
+    .status.success {
+      color: #4ade80;
+    }
+
+    .artist-img-preview {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 1px solid #4b5563;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: #9ca3af;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h2>BeatWave Admin Panel</h2>
+        <span id="welcomeText"></span>
+      </div>
+      <button class="btn" onclick="goTo('login.html')">Logout</button>
+    </div>
+
+    <div class="grid">
+      <!-- Add Song -->
+      <div class="card">
+        <h3>Add New Song</h3>
+        <div class="hint">Choose an existing artist or type a new one.</div>
+        <form id="songForm" novalidate enctype="multipart/form-data">
+          <div class="form-group">
+            <label for="title">Title</label>
+            <input id="title" type="text" placeholder="Song title" />
+          </div>
+
+          <div class="form-group">
+            <label for="artistSelect">Artist (existing)</label>
+            <select id="artistSelect">
+              <option value="">-- Select artist --</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="artistCustom">Or custom artist name</label>
+            <input id="artistCustom" type="text" placeholder="Type artist name" />
+          </div>
+
+          <div class="form-group">
+            <label for="file">Audio File</label>
+            <input id="file" type="file" accept="audio/*" />
+          </div>
+          <button type="submit" class="btn btn-primary">Upload Song</button>
+        </form>
+        <div id="status" class="status"></div>
+      </div>
+
+      <!-- Songs table -->
+      <div class="card">
+        <h3>All Songs</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Title</th>
+              <th>Artist</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="songTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Artists management -->
+    <div class="card" style="margin-top: 18px;">
+      <h3>Manage Artists</h3>
+      <form id="artistForm" novalidate enctype="multipart/form-data">
+        <div class="form-group">
+          <label for="artistName">Artist Name</label>
+          <input id="artistName" type="text" placeholder="Artist name" />
+        </div>
+        <div class="form-group">
+          <label for="artistImageFile">Artist Image</label>
+          <input id="artistImageFile" type="file" accept="image/*" />
+        </div>
+        <button type="submit" class="btn btn-primary">Add Artist</button>
+      </form>
+
+      <table style="margin-top: 10px;">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Artist</th>
+            <th>Image</th>
+          </tr>
+        </thead>
+        <tbody id="artistTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    function goTo(url) {
+      document.body.classList.add("page-exit");
+      setTimeout(() => (window.location.href = url), 350);
+    }
+
+    const API_SONGS = "/api/songs";
+    const API_ARTISTS = "/api/artists";
+
+    const statusEl = document.getElementById("status");
+    const songTableBody = document.getElementById("songTableBody");
+    const artistTableBody = document.getElementById("artistTableBody");
+    const artistSelect = document.getElementById("artistSelect");
+
+    const params = new URLSearchParams(window.location.search);
+    const username = params.get("username") || "Admin";
+    document.getElementById("welcomeText").textContent = "Logged in as: " + username;
+
+    let artists = [];
+
+    function setStatus(msg, type) {
+      statusEl.textContent = msg;
+      statusEl.className = "status " + (type || "");
+    }
+
+    // --- Songs ---
+    async function loadSongs() {
+      try {
+        const res = await fetch(API_SONGS);
+        if (!res.ok) throw new Error("Failed to load songs");
+        const songs = await res.json();
+        renderSongs(songs);
+      } catch (e) {
+        console.error(e);
+        setStatus("Could not load songs list.", "error");
+      }
+    }
+
+    function renderSongs(songs) {
+      songTableBody.innerHTML = "";
+      if (!songs.length) {
+        songTableBody.innerHTML = `<tr><td colspan="4">No songs yet.</td></tr>`;
+        return;
+      }
+      songs.forEach((song, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${song.title}</td>
+          <td>${song.artist}</td>
+          <td><button class="btn" data-id="${song.id}">Delete</button></td>
+        `;
+        tr.querySelector("button").onclick = () => deleteSong(song.id);
+        songTableBody.appendChild(tr);
+      });
+    }
+
+    async function deleteSong(id) {
+      if (!confirm("Delete this song?")) return;
+      try {
+        const res = await fetch(API_SONGS + "/" + id, { method: "DELETE" });
+        if (!res.ok && res.status !== 204) {
+          throw new Error("Failed");
+        }
+        setStatus("Song deleted.", "success");
+        loadSongs();
+      } catch (e) {
+        console.error(e);
+        setStatus("Error deleting song.", "error");
+      }
+    }
+
+    document.getElementById("songForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("title").value.trim();
+      const customArtist = document.getElementById("artistCustom").value.trim();
+      const selectedArtistId = artistSelect.value;
+      const file = document.getElementById("file").files[0];
+
+      let artistName = customArtist;
+      if (!artistName && selectedArtistId) {
+        // find selected artist name from list
+        const selectedOption = artistSelect.options[artistSelect.selectedIndex];
+        artistName = selectedOption.textContent;
+      }
+
+      if (!title || !artistName || !file) {
+        setStatus("Title, artist and file are required.", "error");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("title", title);
+      formData.append("artist", artistName);
+      formData.append("file", file);
+
+      try {
+        const res = await fetch(API_SONGS + "/upload", {
+          method: "POST",
+          body: formData,
+        });
+        if (!res.ok) {
+          if (res.status === 413) {
+            setStatus("File too large. Try a smaller MP3.", "error");
+          } else {
+            setStatus("Failed to upload song.", "error");
+          }
+          return;
+        }
+        setStatus("Song uploaded successfully!", "success");
+        document.getElementById("songForm").reset();
+        loadSongs();
+      } catch (e) {
+        console.error(e);
+        setStatus("Server not reachable.", "error");
+      }
+    };
+
+    // --- Artists ---
+    async function loadArtists() {
+      try {
+        const res = await fetch(API_ARTISTS);
+        if (!res.ok) throw new Error("Failed to load artists");
+        artists = await res.json();
+        renderArtists(artists);
+        fillArtistSelect(artists);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function renderArtists(list) {
+      artistTableBody.innerHTML = "";
+      if (!list.length) {
+        artistTableBody.innerHTML = `<tr><td colspan="3">No artists yet.</td></tr>`;
+        return;
+      }
+      list.forEach((a, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${a.name}</td>
+          <td>
+            ${
+              a.imageUrl
+                ? `<img src="${a.imageUrl}" class="artist-img-preview" alt="${a.name}" />`
+                : ""
+            }
+          </td>
+        `;
+        artistTableBody.appendChild(tr);
+      });
+    }
+
+    function fillArtistSelect(list) {
+      artistSelect.innerHTML = '<option value="">-- Select artist --</option>';
+      list.forEach((a) => {
+        const opt = document.createElement("option");
+        opt.value = a.id;
+        opt.textContent = a.name;
+        artistSelect.appendChild(opt);
+      });
+    }
+
+    document.getElementById("artistForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("artistName").value.trim();
+      const file = document.getElementById("artistImageFile").files[0];
+
+      if (!name) {
+        setStatus("Artist name is required.", "error");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("name", name);
+      if (file) {
+        formData.append("image", file);
+      }
+
+      try {
+        const res = await fetch(API_ARTISTS + "/upload", {
+          method: "POST",
+          body: formData,
+        });
+        if (!res.ok) {
+          setStatus("Failed to add artist.", "error");
+          return;
+        }
+        setStatus("Artist added.", "success");
+        document.getElementById("artistForm").reset();
+        loadArtists();
+      } catch (e) {
+        console.error(e);
+        setStatus("Server not reachable.", "error");
+      }
+    };
+
+    // initial loads
+    loadSongs();
+    loadArtists();
+  </script>
+</body>
+</html>
