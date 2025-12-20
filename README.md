@@ -1,47 +1,98 @@
-# 🎧 BeatWave – Next-Gen Music Streaming Web App
+# Online Music Player System
 
-BeatWave is a full-stack music streaming application that allows users to explore songs, create playlists, follow artists, and stream music seamlessly. The platform includes role-based access for both users and administrators, supports file uploads, and dynamically generates artist playlists.
-
----
-
-## 🚀 Features
-
-### 👤 User Features
-- Login authentication (User / Admin role)
-- Play songs using an integrated audio player
-- Create and rename playlists
-- Add songs to playlists
-- View featured artists with images
-- Search and follow/unfollow artists
-- Auto-generated playlist for followed artists
-- Dynamic UI with animations & responsive layout
-
-### 🧑‍💼 Admin Features
-- Upload songs (with MP3 file support)
-- Upload artist images (no URL required)
-- Create and manage artists
-- Auto-associate songs with artist-based playlists
-
-### 🎧 Music & Playlist Features
-- MP3 uploads handled with MultipartFile
-- Songs stored in the database with file path URLs
-- Artist image uploads served as static resources
-- Auto-addition of top songs to artist playlist on follow
+## Project Overview
+The Online Music Player System is a website-based application developed using Java and Spring Boot with SQL database integration. The project allows users to register, log in, manage songs, follow artists, and create playlists. Both frontend and backend are implemented and integrated.
 
 ---
 
-## 🛠 Tech Stack
-
-| Layer | Technology |
-|-------|------------|
-| Frontend | HTML, CSS, JavaScript |
-| Backend | Spring Boot (Java) |
-| Database | MySQL |
-| File Storage | Local uploads (Static Resources) |
-| Build Tool | Maven |
-| Server | Embedded Tomcat |
+## Project Type
+- Website-based application  
+- Backend and frontend integrated  
+- SQL database driven  
+- Fully implemented and runnable project  
 
 ---
 
-## 🏗 System Architecture
+## Technology Stack
 
+### Backend
+- Java
+- Spring Boot
+- Spring MVC
+- Spring Data JPA
+- SQL Database
+- Maven
+
+### Frontend
+- HTML
+- Basic JavaScript
+- Served using Spring Boot static resources
+
+---
+
+## Project Structure
+
+src/
+└── main/
+├── java/
+│ └── com/example/music_player_backend/
+│ ├── controller/
+│ ├── model/
+│ ├── repository/
+│ ├── dto/
+│ └── MusicPlayerBackendApplication.java
+│
+└── resources/
+├── static/
+│ ├── register.html
+│ ├── login.html
+│ ├── User.html
+│ ├── Admin.html
+│ └── artist.html
+└── application.properties
+
+
+
+---
+
+## Application Features
+
+- User registration and login  
+- Role-based access (User / Admin)  
+- Song upload and management  
+- Artist management and follow/unfollow  
+- Playlist creation and management  
+- SQL database persistence  
+
+---
+
+## Frontend Pages
+
+- http://localhost:8080/register.html  
+- http://localhost:8080/login.html  
+- http://localhost:8080/User.html  
+- http://localhost:8080/Admin.html  
+- http://localhost:8080/artist.html  
+
+---
+
+## How to Run the Project
+
+1. Clone the repository  
+2. Open the project in an IDE  
+3. Run the backend using:
+
+   .\mvnw.cmd spring-boot:run
+4. Open any frontend page in the browser using the URLs listed above
+
+---
+
+## Academic Relevance
+This project demonstrates SQL-based backend development, full-stack website integration, database management, and real-world Java Spring Boot application architecture.
+
+---
+
+## Author
+Pranay Kumar
+
+   
